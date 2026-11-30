@@ -1,67 +1,46 @@
-# Lab L2 · answers.md (TH)
+# Lab L2: ฟังก์ชันเกรด และ Layout
 
-ชื่อ-สกุล: 
-รหัสนักศึกษา: 
-ลิงก์ repo: 
-
-## Q1 · ลำดับเงื่อนไข
-ทำไม if ใน `gradeFor()` ต้องเรียงจาก A ลงมา? ถ้าย้าย `if (score >= 50) return 'D';` ขึ้นเป็นบรรทัดแรก `gradeFor(85)` จะได้อะไร? และทำไมคะแนน 101 ต้อง throw แทนการคืน F?
-
-
-## Q2 · null safety
-ทำไม `nickname` เป็น `String?` แต่ `name` เป็น `String`? `nickname ?? name` ให้ค่าอะไรกับนักศึกษาแต่ละคนในแอปของคุณ?
-
-
-## Q3 · Layout
-ตอนลบ `Expanded` รอบชื่อ คุณเห็นอะไร (คัดลอกข้อความ error) และเพราะอะไร? `LayoutBuilder` ใช้ค่าอะไรเลือก Row หรือ Column และทำไมดีกว่ากำหนดความกว้างตายตัว?
-
-
-## ตารางทดสอบ
-
-| ประเภท | input หรือการกระทำ | ผลที่คาดหวัง | ผลจริง |
-|---|---|---|---|
-| Normal | score ของ Nok = 85 (ค่าเดิม) | วงกลมแสดง A |  |
-| Boundary | แก้เป็น 80 แล้วกด r | A |  |
-| Boundary | แก้เป็น 79.9 แล้วกด r | B+ |  |
-| Boundary | แก้เป็น 49.9 แล้วกด r | F |  |
-| Failure | แก้เป็น 101 แล้วกด r | จอแดง RangeError (แล้วแก้กลับเป็น 85) |  |
-| Layout | หมุนจอเป็นแนวนอน | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ |  |
-| Automated | `flutter test` | “All tests passed!” |  |
-
-## การใช้ AI
-(ใช้ AI ไหม ตัวไหน ใช้ทำอะไร · ไม่ใช้ เขียนว่า “ไม่ใช้”)
+- **รหัสนักศึกษา:** 67130302
+- **ชื่อ-นามสกุล:** อภิสิทธิ์ สุขเสนา
 
 ---
 
-# Lab L2 · answers.md (EN)
+## คำถามอธิบายแนวคิด (Q1 - Q3)
 
-Name: 
-Student ID: 
-Repo link: 
+### Q1: ลำดับเงื่อนไข
 
-## Q1 · Order of checks
-Why must the ifs in `gradeFor()` go from A down? If `if (score >= 50) return 'D';` were the first check, what would `gradeFor(85)` return? And why does 101 throw instead of returning F?
+**ทำไม `if` ใน `gradeFor()` ต้องเรียงจาก A ลงมา และทำไม 101 ต้อง `throw` แทนการคืน F**
 
+- **คำตอบ:** ในฟังก์ชัน `gradeFor(double score)` (ไฟล์ `lib/grade.dart` บรรทัดที่ 5–12) ต้องเรียงเงื่อนไขตรวจสอบจากเกรดสูงสุด (`score >= 80`) ลงไปหาต่ำสุด (`score >= 50`) เพราะโครงสร้าง `if` จะหยุดทำงานและคืนค่า (`return`) ทันทีเมื่อเจอเงื่อนไขแรกที่เป็นจริง หากสลับเอาเงื่อนไขคะแนนต่ำกว่าไว้ด้านบน คะแนนสูงอย่าง 85 ก็จะเข้าเงื่อนไขแรกและได้เกรดผิดพลาดทันที ส่วนกรณีคะแนน 101 ต้องใช้คำสั่ง `throw RangeError.range(score, 0, 100, 'score')` (บรรทัดที่ 2–4) แทนการคืนค่า `'F'` เพราะคะแนน 101 อยู่นอกช่วงคะแนนจริง (0–100) การโยน Error จะช่วยแจ้งเตือนความผิดปกติของข้อมูลทันที แทนที่จะประมวลผลเกรดผิดพลาดต่อไป
 
-## Q2 · null safety
-Why is `nickname` a `String?` but `name` a `String`? What does `nickname ?? name` give for each student in your app?
+### Q2: Null Safety
 
+**ทำไม `nickname` เป็น `String?` แต่ `name` เป็น `String` และ `??` ทำงานอย่างไรในแอปของคุณ**
 
-## Q3 · Layout
-When you removed the `Expanded` around the name, what did you see (copy the error text), and why? What value does `LayoutBuilder` use to pick Row or Column, and why is that better than a fixed width?
+- **คำตอบ:** ในคลาส `Student` (ไฟล์ `lib/grade.dart` บรรทัดที่ 16–17) ตัวแปร `nickname` ประกาศชนิดข้อมูลเป็น `String?` (Nullable) เพราะนักศึกษาบางคนอาจไม่มีชื่อเล่นจึงอนุญาตให้เป็น `null` ได้ ต่างจาก `name` ที่เป็น `String` (Non-nullable) ซึ่งบังคับว่านักศึกษาทุกคนต้องมีชื่อจริงเสมอ ในส่วนของ getter `displayName` (บรรทัดที่ 25) ใช้ตัวดำเนินการ `nickname ?? name` เพื่อตรวจสอบว่าหาก `nickname` มีค่าเป็น `null` ให้ดึงค่าจาก `name` มาแสดงผลแทน ทำให้แอปสามารถแสดงชื่อได้เสมอโดยไม่เกิดข้อผิดพลาดขณะรัน
 
+### Q3: Layout
 
-## Test table
+**ลบ `Expanded` แล้วเห็นอะไร เพราะอะไร และ `LayoutBuilder` เลือก `Row` หรือ `Column` จากอะไร**
 
-| Type | Input or action | Expected | Actual |
-|---|---|---|---|
-| Normal | Nok’s score = 85 (as given) | the circle shows A |  |
-| Boundary | change it to 80, press r | A |  |
-| Boundary | change it to 79.9, press r | B+ |  |
-| Boundary | change it to 49.9, press r | F |  |
-| Failure | change it to 101, press r | red screen, RangeError (then set it back to 85) |  |
-| Layout | rotate to landscape | 3 cards in one row, the long name wraps, no stripes |  |
-| Automated | `flutter test` | “All tests passed!” |  |
+- **คำตอบ:** เมื่อทดลองลบ `Expanded` ที่ครอบ `Column` ของชื่อและคะแนนใน `ResultCard` (ไฟล์ `lib/main.dart` บรรทัดที่ 77) ออก จะปรากฏแถบแจ้งเตือนสีเหลืองดำ (**RenderFlex overflowed on the right**) บนการ์ดที่มีชื่อยาว เนื่องจาก `Row` ไม่ได้จำกัดความกว้างสูงสุดให้ Widget ลูก ทำให้ `Text` พยายามขยายความกว้างออกด้านข้างจนทะลุขอบจอแทนที่จะตัดขึ้นบรรทัดใหม่ ส่วนใน `GradePage` (บรรทัดที่ 49–61) ใช้ `LayoutBuilder` ตรวจสอบความกว้างจริงของพื้นที่หน้าจอผ่านค่า `box.maxWidth` เทียบกับค่าคงที่ `breakpoint` (600) หาก `box.maxWidth > 600` จะเลือกจัดเรียงการ์ดด้วย `Row` แต่หากน้อยกว่าหรือเท่ากับ 600 จะเลือกจัดเรียงด้วย `Column`
 
-## AI use
-(Did you use AI? Which tool, and for what? If not, write “none”.)
+---
+
+## ตารางผลการทดสอบ (7 กรณี)
+
+| ประเภท    | input หรือการกระทำ           | ผลที่คาดหวัง                                                | ผลจริง                                                      |
+| :-------- | :--------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------- |
+| Normal    | score ของ Nok = 85 (ค่าเดิม) | วงกลมแสดง A                                                 | วงกลมแสดง A                                                 |
+| Boundary  | แก้เป็น 80 แล้วกด r          | A                                                           | A                                                           |
+| Boundary  | แก้เป็น 79.9 แล้วกด r        | B+                                                          | B+                                                          |
+| Boundary  | แก้เป็น 49.9 แล้วกด r        | F                                                           | F                                                           |
+| Failure   | แก้เป็น 101 แล้วกด r         | จอแดง RangeError (แล้วแก้กลับเป็น 85)                       | จอแดง RangeError (แก้กลับเป็น 85 แล้ว)                      |
+| Layout    | หมุนจอเป็นแนวนอน             | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ | การ์ด 3 ใบเรียงในแถวเดียว ชื่อยาวตัดขึ้นบรรทัดใหม่ ไม่ล้นจอ |
+| Automated | `flutter test`               | "All tests passed!"                                         | `+12: All tests passed!`                                    |
+
+---
+
+## การใช้งานเครื่องมือ AI
+
+- ใช้ Gemini ช่วยอธิบายโครงสร้าง LayoutBuilder, การจัดการ Null Safety (`??`), และช่วยตรวจสอบข้อผิดพลาดระหว่างการทำ Unit Test
